@@ -3,7 +3,7 @@ export interface RedxConfig {
   base_url?: string;
 }
 
-export interface TrackingResponse {
+export interface RedxTrackingResponse {
   tracking: {
     message_en: string;
     message_bn: string;
@@ -11,7 +11,7 @@ export interface TrackingResponse {
   }[];
 }
 
-export interface ParcelInfo {
+export interface RedxParcelInfo {
   parcel: {
     tracking_id: string;
     customer_address: string;
@@ -38,13 +38,13 @@ export interface ParcelInfo {
   };
 }
 
-export interface ParcelDetail {
+export interface RedxParcelDetail {
   name: string;
   category: string;
   value: number;
 }
 
-export interface CreateParcelRequest {
+export interface RedxCreateParcelRequest {
   customer_name: string;
   customer_phone: string;
   delivery_area: string;
@@ -59,31 +59,31 @@ export interface CreateParcelRequest {
   type?: string;
   is_closed_box?: boolean;
   pickup_store_id?: string;
-  parcel_details_json?: ParcelDetail[];
+  parcel_details_json?: RedxParcelDetail[];
 }
 
-export interface CreateParcelResponse {
+export interface RedxCreateParcelResponse {
   tracking_id: string;
 }
 
-export interface UpdateParcelDetails {
+export interface RedxUpdateParcelDetails {
   property_name: string;
   new_value: string;
   reason?: string;
 }
 
-export interface UpdateParcelRequest {
+export interface RedxUpdateParcelRequest {
   entity_type: string;
   entity_id: string;
-  update_details: UpdateParcelDetails;
+  update_details: RedxUpdateParcelDetails;
 }
 
-export interface UpdateParcelResponse {
+export interface RedxUpdateParcelResponse {
   success: boolean;
   message: string;
 }
 
-export interface Area {
+export interface RedxArea {
   id: number;
   name: string;
   post_code: number;
@@ -91,18 +91,18 @@ export interface Area {
   zone_id: number;
 }
 
-export interface AreasResponse {
-  areas: Area[];
+export interface RedxAreasResponse {
+  areas: RedxArea[];
 }
 
-export interface CreatePickupStoreRequest {
+export interface RedxCreatePickupStoreRequest {
   name: string;
   phone: string;
   address: string;
   area_id: number;
 }
 
-export interface PickupStore {
+export interface RedxPickupStore {
   id: number;
   name: string;
   address: string;
@@ -112,22 +112,22 @@ export interface PickupStore {
   created_at?: string;
 }
 
-export interface PickupStoresResponse {
-  pickup_stores: PickupStore[];
+export interface RedxPickupStoresResponse {
+  pickup_stores: RedxPickupStore[];
 }
 
-export interface PickupStoreResponse {
-  pickup_store: PickupStore;
+export interface RedxPickupStoreResponse {
+  pickup_store: RedxPickupStore;
 }
 
-export interface ChargeCalculatorParams {
+export interface RedxChargeCalculatorParams {
   delivery_area_id: number;
   pickup_area_id: number;
   cash_collection_amount: number;
   weight: number;
 }
 
-export interface ChargeCalculatorResponse {
+export interface RedxChargeCalculatorResponse {
   deliveryCharge: number;
   codCharge: number;
 }

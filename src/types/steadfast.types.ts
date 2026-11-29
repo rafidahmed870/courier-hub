@@ -4,7 +4,7 @@ export interface SteadfastConfig {
   base_url?: string;
 }
 
-export interface CreateOrderRequest {
+export interface SteadfastCreateOrderRequest {
   invoice: string;
   recipient_name: string;
   recipient_email?: string;
@@ -17,7 +17,7 @@ export interface CreateOrderRequest {
   delivery_type?: number;
 }
 
-export interface CreateOrderResponse {
+export interface SteadfastCreateOrderResponse {
   status: number;
   message: string;
   consignment: {
@@ -41,39 +41,39 @@ export interface CreateOrderResponse {
   };
 }
 
-export interface CreateBulkOrderRequest {
-  data: CreateOrderRequest[];
+export interface SteadfastCreateBulkOrderRequest {
+  data: SteadfastCreateOrderRequest[];
 }
 
-export interface CreateBulkOrderResponse {
+export interface SteadfastCreateBulkOrderResponse {
   status: number;
   message: string;
-  data: CreateOrderResponse[];
+  data: SteadfastCreateOrderResponse[];
 }
 
-export interface StatusCheckResponse {
+export interface SteadfastStatusCheckResponse {
   status: number;
   delivery_status: string;
 }
 
-export interface TrackingItem {
+export interface SteadfastTrackingItem {
   consignment_id: number;
   tracking_type: number;
   text: string;
   created_at: string;
 }
 
-export interface TrackingsResponse {
+export interface SteadfastTrackingsResponse {
   status: number;
-  tracking: TrackingItem[];
+  tracking: SteadfastTrackingItem[];
 }
 
-export interface GetBalanceResponse {
+export interface SteadfastGetBalanceResponse {
   status: number;
   current_balance: number;
 }
 
-export interface FraudCheckResponse {
+export interface SteadfastFraudCheckResponse {
   status: number;
   phone: string;
   delivery_ratio: number;

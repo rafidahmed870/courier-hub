@@ -1,7 +1,7 @@
 import type {
   PathaoConfig,
   PathaoTokenResponse,
-  CreateOrderRequest,
+  PathaoCreateOrderRequest,
   PathaoLocationResponse,
   PathaoCity,
   PathaoZone,
@@ -151,7 +151,7 @@ class Pathao {
   }
 
   public async createOrder(
-    orderData: CreateOrderRequest,
+    orderData: PathaoCreateOrderRequest,
   ): Promise<PathaoCreateOrderResponse> {
     const headers = await this.getAuthHeaders();
 
@@ -190,7 +190,7 @@ class Pathao {
   }
 
   public async createBulkOrder(
-    orders: CreateOrderRequest[],
+    orders: PathaoCreateOrderRequest[],
   ): Promise<PathaoBulkOrderResponse> {
     const headers = await this.getAuthHeaders();
 

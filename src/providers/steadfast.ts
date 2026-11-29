@@ -1,13 +1,13 @@
 import type {
   SteadfastConfig,
-  CreateOrderRequest,
-  CreateOrderResponse,
-  CreateBulkOrderRequest,
-  CreateBulkOrderResponse,
-  StatusCheckResponse,
-  TrackingsResponse,
-  GetBalanceResponse,
-  FraudCheckResponse,
+  SteadfastCreateOrderRequest,
+  SteadfastCreateOrderResponse,
+  SteadfastCreateBulkOrderRequest,
+  SteadfastCreateBulkOrderResponse,
+  SteadfastStatusCheckResponse,
+  SteadfastTrackingsResponse,
+  SteadfastGetBalanceResponse,
+  SteadfastFraudCheckResponse,
 } from "../types/steadfast.types.js";
 
 class Steadfast {
@@ -46,26 +46,31 @@ class Steadfast {
     return res.json() as Promise<T>;
   }
 
-  async createOrder(data: CreateOrderRequest): Promise<CreateOrderResponse> {
-    return this.request<CreateOrderResponse>("/create_order", {
+  async createOrder(
+    data: SteadfastCreateOrderRequest,
+  ): Promise<SteadfastCreateOrderResponse> {
+    return this.request<SteadfastCreateOrderResponse>("/create_order", {
       method: "POST",
       body: JSON.stringify(data),
     });
   }
 
   async createBulkOrders(
-    data: CreateBulkOrderRequest,
-  ): Promise<CreateBulkOrderResponse> {
-    return this.request<CreateBulkOrderResponse>("/create_order/bulk-order", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+    data: SteadfastCreateBulkOrderRequest,
+  ): Promise<SteadfastCreateBulkOrderResponse> {
+    return this.request<SteadfastCreateBulkOrderResponse>(
+      "/create_order/bulk-order",
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+    );
   }
 
   async statusByConsignmentId(
     consignmentId: number,
-  ): Promise<StatusCheckResponse> {
-    return this.request<StatusCheckResponse>(
+  ): Promise<SteadfastStatusCheckResponse> {
+    return this.request<SteadfastStatusCheckResponse>(
       `/status_by_cid/${consignmentId}`,
       {
         method: "GET",
@@ -73,16 +78,21 @@ class Steadfast {
     );
   }
 
-  async statusByInvoice(invoice: string): Promise<StatusCheckResponse> {
-    return this.request<StatusCheckResponse>(`/status_by_invoice/${invoice}`, {
-      method: "GET",
-    });
+  async statusByInvoice(
+    invoice: string,
+  ): Promise<SteadfastStatusCheckResponse> {
+    return this.request<SteadfastStatusCheckResponse>(
+      `/status_by_invoice/${invoice}`,
+      {
+        method: "GET",
+      },
+    );
   }
 
   async statusByTrackingCode(
     trackingCode: string,
-  ): Promise<StatusCheckResponse> {
-    return this.request<StatusCheckResponse>(
+  ): Promise<SteadfastStatusCheckResponse> {
+    return this.request<SteadfastStatusCheckResponse>(
       `/status_by_trackingcode/${trackingCode}`,
       {
         method: "GET",
@@ -90,22 +100,30 @@ class Steadfast {
     );
   }
 
-  async trackingsByInvoice(invoice: string): Promise<TrackingsResponse> {
-    return this.request<TrackingsResponse>(`/trackings_by_invoice/${invoice}`, {
+  async trackingsByInvoice(
+    invoice: string,
+  ): Promise<SteadfastTrackingsResponse> {
+    return this.request<SteadfastTrackingsResponse>(
+      `/trackings_by_invoice/${invoice}`,
+      {
+        method: "GET",
+      },
+    );
+  }
+
+  async getBalance(): Promise<SteadfastGetBalanceResponse> {
+    return this.request<SteadfastGetBalanceResponse>("/get_balance", {
       method: "GET",
     });
   }
 
-  async getBalance(): Promise<GetBalanceResponse> {
-    return this.request<GetBalanceResponse>("/get_balance", {
-      method: "GET",
-    });
-  }
-
-  async fraudCheck(phone: string): Promise<FraudCheckResponse> {
-    return this.request<FraudCheckResponse>(`/fraud_check/score/${phone}`, {
-      method: "GET",
-    });
+  async fraudCheck(phone: string): Promise<SteadfastFraudCheckResponse> {
+    return this.request<SteadfastFraudCheckResponse>(
+      `/fraud_check/score/${phone}`,
+      {
+        method: "GET",
+      },
+    );
   }
 }
 

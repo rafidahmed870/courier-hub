@@ -1,18 +1,18 @@
 import type {
-  AreasResponse,
-  ChargeCalculatorParams,
-  ChargeCalculatorResponse,
-  CreateParcelRequest,
-  CreateParcelResponse,
-  CreatePickupStoreRequest,
-  ParcelInfo,
-  PickupStore,
-  PickupStoreResponse,
-  PickupStoresResponse,
+  RedxAreasResponse,
+  RedxChargeCalculatorParams,
+  RedxChargeCalculatorResponse,
+  RedxCreateParcelRequest,
+  RedxCreateParcelResponse,
+  RedxCreatePickupStoreRequest,
+  RedxParcelInfo,
+  RedxPickupStore,
+  RedxPickupStoreResponse,
+  RedxPickupStoresResponse,
   RedxConfig,
-  TrackingResponse,
-  UpdateParcelRequest,
-  UpdateParcelResponse,
+  RedxTrackingResponse,
+  RedxUpdateParcelRequest,
+  RedxUpdateParcelResponse,
 } from "../types/redx.types.js";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -47,17 +47,17 @@ class Redx {
     return res.json() as Promise<T>;
   }
 
-  async trackParcel(parcelId: string): Promise<TrackingResponse> {
+  async trackParcel(parcelId: string): Promise<RedxTrackingResponse> {
     return this.request(`/parcel/track/${parcelId}`);
   }
 
-  async parcelInfo(trackingId: string): Promise<ParcelInfo> {
+  async parcelInfo(trackingId: string): Promise<RedxParcelInfo> {
     return this.request(`/parcel/info/${trackingId}`);
   }
 
   async createParcel(
-    payload: CreateParcelRequest,
-  ): Promise<CreateParcelResponse> {
+    payload: RedxCreateParcelRequest,
+  ): Promise<RedxCreateParcelResponse> {
     return this.request("/parcel", {
       method: "POST",
       headers: JSON_HEADERS,
@@ -66,8 +66,8 @@ class Redx {
   }
 
   async updateParcel(
-    payload: UpdateParcelRequest,
-  ): Promise<UpdateParcelResponse> {
+    payload: RedxUpdateParcelRequest,
+  ): Promise<RedxUpdateParcelResponse> {
     return this.request("/parcels", {
       method: "PATCH",
       headers: JSON_HEADERS,
@@ -75,23 +75,23 @@ class Redx {
     });
   }
 
-  async getAreas(): Promise<AreasResponse> {
+  async getAreas(): Promise<RedxAreasResponse> {
     return this.request("/areas");
   }
 
-  async getAreasByPostCode(postCode: number): Promise<AreasResponse> {
+  async getAreasByPostCode(postCode: number): Promise<RedxAreasResponse> {
     const query = new URLSearchParams({ post_code: String(postCode) });
     return this.request(`/areas?${query.toString()}`);
   }
 
-  async getAreasByDistrict(districtName: string): Promise<AreasResponse> {
+  async getAreasByDistrict(districtName: string): Promise<RedxAreasResponse> {
     const query = new URLSearchParams({ district_name: districtName });
     return this.request(`/areas?${query.toString()}`);
   }
 
   async createPickupStore(
-    payload: CreatePickupStoreRequest,
-  ): Promise<PickupStore> {
+    payload: RedxCreatePickupStoreRequest,
+  ): Promise<RedxPickupStore> {
     return this.request("/pickup/store", {
       method: "POST",
       headers: JSON_HEADERS,
@@ -99,19 +99,19 @@ class Redx {
     });
   }
 
-  async getPickupStores(): Promise<PickupStoresResponse> {
+  async getPickupStores(): Promise<RedxPickupStoresResponse> {
     return this.request("/pickup/stores");
   }
 
   async pickupStoreDetails(
     pickupStoreId: number,
-  ): Promise<PickupStoreResponse> {
+  ): Promise<RedxPickupStoreResponse> {
     return this.request(`/pickup/store/info/${pickupStoreId}`);
   }
 
   async calculateCharge(
-    params: ChargeCalculatorParams,
-  ): Promise<ChargeCalculatorResponse> {
+    params: RedxChargeCalculatorParams,
+  ): Promise<RedxChargeCalculatorResponse> {
     const query = new URLSearchParams({
       delivery_area_id: String(params.delivery_area_id),
       pickup_area_id: String(params.pickup_area_id),

@@ -23,7 +23,7 @@ export interface PathaoPriceResponse {
   };
 }
 
-export interface CreateOrderRequest {
+export interface PathaoCreateOrderRequest {
   merchant_order_id: string;
   recipient_name: string;
   recipient_phone: string;
