@@ -42,10 +42,32 @@
       "import": "./dist/providers/index.js",
       "require": "./dist/providers/index.cjs",
       "default": "./dist/providers/index.js"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts"
+    },
+    "./types/carrybee": {
+      "types": "./dist/types/carrybee.types.d.ts"
+    },
+    "./types/paperfly": {
+      "types": "./dist/types/paperfly.types.d.ts"
+    },
+    "./types/e-courier": {
+      "types": "./dist/types/e-courier.types.d.ts"
+    },
+    "./types/steadfast": {
+      "types": "./dist/types/steadfast.types.d.ts"
+    },
+    "./types/pathao": {
+      "types": "./dist/types/pathao.types.d.ts"
+    },
+    "./types/redx": {
+      "types": "./dist/types/redx.types.d.ts"
     }
   },
   "files": [
     "dist",
+    "docs",
     "LICENSE",
     "README.md"
   ],
@@ -54,13 +76,13 @@
   },
   "packageManager": "pnpm@11.0.0",
   "scripts": {
-    "build": "node esbuild.config.mjs",
+    "build": "node scripts/build.mjs",
     "prepublishOnly": "pnpm build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "oxlint src tests",
-    "format": "prettier --write src/ tests/",
-    "format:check": "prettier --check src/ tests/",
+    "format": "prettier --write src/ tests/ scripts/",
+    "format:check": "prettier --check src/ tests/ scripts/",
     "prepare": "husky"
   },
   "devDependencies": {
