@@ -18,14 +18,14 @@ npm install courier-hub
 
 ## Providers
 
-| Provider | Config Key | Docs | Methods |
-|----------|------------|------|---------|
-| **Steadfast** | `steadfast` | [Steadfast.md](./docs/Steadfast.md) | `createOrder` · `createBulkOrders` · `statusByConsignmentId` · `statusByInvoice` · `statusByTrackingCode` · `trackingsByInvoice` · `getBalance` · `fraudCheck` |
-| **Pathao** | `pathao` | [Pathao.md](./docs/Pathao.md) | `createOrder` · `createBulkOrder` · `getOrderInfo` · `cancelOrder` · `getCities` · `getZones` · `getAreas` · `calculatePrice` · `getToken` |
-| **RedX** | `redx` | [RedX.md](./docs/RedX.md) | `createParcel` · `updateParcel` · `trackParcel` · `parcelInfo` · `getAreas` · `getAreasByPostCode` · `getAreasByDistrict` · `createPickupStore` · `getPickupStores` · `pickupStoreDetails` · `calculateCharge` |
-| **CarryBee** | `carrybee` | [Carrybee.md](./docs/Carrybee.md) | `createOrder` · `createBulkOrder` · `getOrderDetails` · `cancelOrder` · `getCities` · `getZones` · `getAreas` · `searchAreas` · `getAddressDetails` · `createStore` · `getStores` · `createReversePickup` · `createReversePickupFromOrder` · `createExchange` |
-| **Paperfly** | `paperfly` | [Paperfly.md](./docs/Paperfly.md) | `createOrder` · `trackOrder` · `cancelOrder` |
-| **eCourier** | `ecourier` | [eCourier.md](./docs/eCourier.md) | `createOrder` · `trackOrder` · `cancelOrder` · `getPackages` · `fraudCheck` · `getCities` · `getThanas` · `getAreas` · `getBranches` · `getPaymentStatus` · `trackChild` · `cancelChildOrder` |
+| Provider | Config Key | Docs | Webhook | Methods |
+|----------|------------|------|---------|---------|
+| **Steadfast** | `steadfast` | [Steadfast.md](./docs/Steadfast.md) | ✅ | `createOrder` · `createBulkOrders` · `statusByConsignmentId` · `statusByInvoice` · `statusByTrackingCode` · `trackingsByInvoice` · `getBalance` · `fraudCheck` · `update` |
+| **Pathao** | `pathao` | [Pathao.md](./docs/Pathao.md) | ✅ | `createOrder` · `createBulkOrder` · `getOrderInfo` · `cancelOrder` · `getCities` · `getZones` · `getAreas` · `calculatePrice` · `getToken` · `update` · `updateWithSignature` |
+| **RedX** | `redx` | [RedX.md](./docs/RedX.md) | ✅ | `createParcel` · `updateParcel` · `trackParcel` · `parcelInfo` · `getAreas` · `getAreasByPostCode` · `getAreasByDistrict` · `createPickupStore` · `getPickupStores` · `pickupStoreDetails` · `calculateCharge` · `update` |
+| **CarryBee** | `carrybee` | [Carrybee.md](./docs/Carrybee.md) | ✅ | `createOrder` · `createBulkOrder` · `getOrderDetails` · `cancelOrder` · `getCities` · `getZones` · `getAreas` · `searchAreas` · `getAddressDetails` · `createStore` · `getStores` · `createReversePickup` · `createReversePickupFromOrder` · `createExchange` · `update` |
+| **Paperfly** | `paperfly` | [Paperfly.md](./docs/Paperfly.md) | ✅ | `createOrder` · `trackOrder` · `cancelOrder` · `update` |
+| **eCourier** | `ecourier` | [eCourier.md](./docs/eCourier.md) | ❌ | `createOrder` · `trackOrder` · `cancelOrder` · `getPackages` · `fraudCheck` · `getCities` · `getThanas` · `getAreas` · `getBranches` · `getPaymentStatus` · `trackChild` · `cancelChildOrder` |
 
 ## Quick start
 
@@ -122,6 +122,54 @@ import { ECourier } from "courier-hub/providers";
 const ecourier = new ECourier({ apiKey: "...", apiSecret: "...", userId: "..." });
 const packages = await ecourier.getPackages();
 ```
+
+## Webhooks
+
+Catch courier status callbacks with one method: `update(body, headers)`. It verifies the request, parses the payload, and returns it fully typed. Webhooks live on each provider — configure the secret alongside the provider credentials, so they work through `CourierHub` and standalone providers alike.
+
+```ts
+const hub = new CourierHub({
+  steadfast: {
+    api_key: "...",
+    secret_key: "...",
+    webhook_secret: "your_webhook_secret",
+  },
+  pathao: {
+    client_id: "...",
+    client_secret: "...",
+    username: "...",
+    password: "...",
+    store_id: 12345,
+    integration_secret: "your_integration_secret",
+  },
+});
+```
+
+Mount one route per courier and call `update()`:
+
+```ts
+app.post("/api/webhooks/steadfast", (req, res) => {
+  try {
+    const payload = hub.Steadfast.update(req.body, req.headers);
+    console.log(payload.notification_type, payload.consignment_id);
+    res.sendStatus(200);
+  } catch (error) {
+    res.status(401).json({ error: (error as Error).message });
+  }
+});
+```
+
+Every provider that supports webhooks exposes the same `update(body, headers)` signature. Verification happens automatically before parsing:
+
+| Provider | Config field | Verification |
+|----------|--------------|--------------|
+| Steadfast | `webhook_secret` | `Authorization: Bearer <secret>` header |
+| Pathao | `integration_secret` | `X-Pathao-Merchant-Webhook-Integration-Secret` header, plus HMAC-SHA256 via `updateWithSignature()` |
+| RedX | `webhook_token` | `API-ACCESS-TOKEN` header |
+| CarryBee | `webhook_secret` | `X-Carrybee-Webhook-Signature` header |
+| Paperfly | `webhook_secret` | `X-Paperfly-Webhook-Secret` header |
+
+eCourier does not offer a webhook API; poll its tracking and payment endpoints instead.
 
 ## Error handling
 

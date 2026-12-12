@@ -354,3 +354,59 @@ try {
   // "Redx API error 401: Unauthorized"
 }
 ```
+
+
+## Webhooks
+
+Enable by passing `webhook_token` in the RedX config:
+
+```typescript
+const hub = new CourierHub({
+  redx: {
+    api_token: "...",
+    webhook_token: "your_webhook_token",
+  },
+});
+```
+
+Verification: RedX sends your token in the `API-ACCESS-TOKEN` header (optionally `Bearer`-prefixed).
+
+```typescript
+app.post("/api/webhooks/redx", async (req, res) => {
+  try {
+    const payload = hub.Redx.update(req.body, req.headers);
+    console.log(payload.tracking_number, payload.status);
+    res.sendStatus(200);
+  } catch (error) {
+    res.status(401).json({ error: (error as Error).message });
+  }
+});
+```
+
+Returned payload type:
+
+```typescript
+{
+  tracking_number: "21A427TU4BN3R",
+  timestamp: "2025-03-02T12:45:30.000Z",
+  status: "delivered",          // see status list below
+  message_en: "Package is delivered successfully",
+  message_bn: "পার্সেলটি সফলভাবে ডেলিভারি করা হয়েছে",
+  invoice_number: "INV-67890",
+  delivery_type: "regular"
+}
+```
+
+Valid `status` values (anything else throws):
+
+| Status | Meaning |
+|--------|---------|
+| `ready-for-delivery` | Parcel received from merchant |
+| `delivery-in-progress` | Dispatched to rider |
+| `delivered` | Delivered by rider |
+| `agent-hold` | On hold with agent |
+| `agent-returning` | Return in progress |
+| `returned` | Returned |
+| `agent-area-change` | Area change in progress |
+
+Valid `delivery_type` values: `regular`, `reverse`, `exchange-delivery`, `exchange-return`, `partial-delivery`, `partial-return`.

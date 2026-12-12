@@ -268,3 +268,65 @@ try {
 }
 ```
 
+
+
+## Webhooks
+
+Enable by passing `webhook_secret` in the Steadfast config:
+
+```typescript
+const hub = new CourierHub({
+  steadfast: {
+    api_key: "...",
+    secret_key: "...",
+    webhook_secret: "your_webhook_secret",
+  },
+});
+```
+
+Verification: Steadfast sends the secret as a Bearer token in the `Authorization` header.
+
+Intercept a webhook with `update()`. It verifies the header, parses the body, validates the `notification_type`, and returns the typed payload:
+
+```typescript
+app.post("/api/webhooks/steadfast", async (req, res) => {
+  try {
+    const payload = hub.Steadfast.update(req.body, req.headers);
+    console.log(payload.consignment_id, payload.status);
+    res.sendStatus(200);
+  } catch (error) {
+    res.status(401).json({ error: (error as Error).message });
+  }
+});
+```
+
+`notification_type` discriminates the two payload variants:
+
+**`delivery_status`**
+
+```typescript
+{
+  notification_type: "delivery_status",
+  consignment_id: 12345,
+  invoice: "INV-67890",
+  cod_amount: 1500,
+  status: "delivered",           // pending | delivered | partial_delivered | cancelled | unknown
+  delivery_charge: 100,
+  tracking_message: "Your package has been delivered successfully.",
+  updated_at: "2025-03-02 12:45:30"
+}
+```
+
+**`tracking_update`**
+
+```typescript
+{
+  notification_type: "tracking_update",
+  consignment_id: 12345,
+  invoice: "INV-67890",
+  tracking_message: "Package arrived at the sorting center.",
+  updated_at: "2025-03-02 13:15:00"
+}
+```
+
+`update()` throws when the secret is missing from config, the header does not match, or the payload is invalid — catch the error and reply with 401/400 accordingly.

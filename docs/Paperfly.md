@@ -190,3 +190,60 @@ try {
   // "Paperfly API error 401: Unauthorized"
 }
 ```
+
+
+## Webhooks
+
+Enable by passing `webhook_secret` in the Paperfly config:
+
+```typescript
+const hub = new CourierHub({
+  paperfly: {
+    username: "...",
+    password: "...",
+    apiKey: "...",
+    webhook_secret: "your_webhook_secret",
+  },
+});
+```
+
+Verification: Paperfly sends the secret in the `X-Paperfly-Webhook-Secret` header.
+
+```typescript
+app.post("/api/webhooks/paperfly", async (req, res) => {
+  try {
+    const payload = hub.Paperfly.update(req.body, req.headers);
+    console.log(payload.event, payload.data.order_number);
+    res.sendStatus(200);
+  } catch (error) {
+    res.status(401).json({ error: (error as Error).message });
+  }
+});
+```
+
+Returned payload type:
+
+```typescript
+{
+  event: "parcel.delivered",
+  timestamp: "2025-03-02T12:45:30Z",
+  data: {
+    order_number: "PF-001",
+    merchant_order_reference: "order-1234",
+    barcode?: string,
+    package_price?: number,
+    recipient?: { name: string; phone: string; address: string },
+    status?: string,
+    journey?: string,
+    hub_code?: string,
+    collected_amount?: number,
+    receiver_phone_number?: string | null,
+    Delivery_Officer_Phone?: string,
+    hold_reason?: string,
+    return_reason?: string,
+    return_invoice_number?: string
+  }
+}
+```
+
+Event values include `parcel.created`, `parcel.picked_up`, `parcel.in_transit`, `parcel.delivered`, `parcel.partial`, `parcel.exchange`, `parcel.on_hold`, and `parcel.return_to_merchant`.

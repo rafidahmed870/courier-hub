@@ -360,3 +360,16 @@ try {
   // "eCourier API error 422: {"message":"Validation failed"}"
 }
 ```
+
+
+## Webhooks
+
+eCourier does not expose a webhook callback API. To keep parcel state current, poll the tracking and payment endpoints instead:
+
+```typescript
+setInterval(async () => {
+  const tracking = await ecourier.trackOrder("EC2501XXXXXXX");
+  const payment = await ecourier.getPaymentStatus("EC2501XXXXXXX");
+  // persist changes
+}, 60_000);
+```

@@ -476,3 +476,58 @@ try {
   // "Carrybee API error 422: {"message":"Validation failed"}"
 }
 ```
+
+
+## Webhooks
+
+Enable by passing `webhook_secret` in the CarryBee config:
+
+```typescript
+const hub = new CourierHub({
+  carrybee: {
+    clientId: "...",
+    clientSecret: "...",
+    clientContext: "...",
+    webhook_secret: "your_webhook_secret",
+  },
+});
+```
+
+Verification: CarryBee sends the secret in the `X-Carrybee-Webhook-Signature` header.
+
+```typescript
+app.post("/api/webhooks/carrybee", async (req, res) => {
+  try {
+    const payload = hub.Carrybee.update(req.body, req.headers);
+    console.log(payload.event, payload.consignment_id);
+    res.sendStatus(200);
+  } catch (error) {
+    res.status(401).json({ error: (error as Error).message });
+  }
+});
+```
+
+Returned payload type. `event`, `store_id`, `consignment_id`, `merchant_order_id`, and `timestamptz` are always present; the rest appear per event:
+
+```typescript
+{
+  event: "order.delivered",
+  store_id: "9922",
+  consignment_id: "F1008BB2A9R",
+  merchant_order_id: "ORD-001",
+  timestamptz: "2025-03-02T12:45:30+06:00",
+  collectable_amount?: number,
+  cod_fee?: number,
+  delivery_fee?: number,
+  position?: number,
+  reason?: string,
+  attempt?: number,
+  agent_name?: string,
+  agent_phone?: string,
+  collected_amount?: number,
+  remarks?: string,
+  invoice_id?: string
+}
+```
+
+Event values include `order.created`, `order.picked`, `order.in-transit`, `order.delivered`, `order.partial-delivery`, `order.returned-to-merchant`, `order.paid`, `order.exchange`, and other lifecycle steps.

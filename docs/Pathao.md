@@ -300,3 +300,69 @@ try {
 }
 ```
 
+
+
+## Webhooks
+
+Enable by passing `integration_secret` in the Pathao config:
+
+```typescript
+const hub = new CourierHub({
+  pathao: {
+    client_id: "...",
+    client_secret: "...",
+    username: "...",
+    password: "...",
+    store_id: 12345,
+    integration_secret: "your_integration_secret",
+  },
+});
+```
+
+Two verification modes are supported:
+
+| Method | Verification |
+|--------|--------------|
+| `update()` | Compares the `X-Pathao-Merchant-Webhook-Integration-Secret` header against your secret |
+| `updateWithSignature()` | Verifies the `X-PATHAO-Signature` header as an HMAC-SHA256 hex digest of the raw body |
+
+```typescript
+app.post("/api/webhooks/pathao", async (req, res) => {
+  try {
+    const payload = hub.Pathao.update(req.body, req.headers);
+    console.log(payload.event, payload.consignment_id);
+    res.sendStatus(200);
+  } catch (error) {
+    res.status(401).json({ error: (error as Error).message });
+  }
+});
+
+// HMAC mode
+app.post("/api/webhooks/pathao/signature", async (req, res) => {
+  try {
+    const payload = hub.Pathao.updateWithSignature(req.body, req.headers);
+    console.log(payload.event);
+    res.sendStatus(200);
+  } catch (error) {
+    res.status(401).json({ error: (error as Error).message });
+  }
+});
+```
+
+Returned payload type covers every Pathao event (`order.created`, `order.delivered`, `order.returned-to-merchant`, and so on):
+
+```typescript
+{
+  event: "order.delivered",
+  consignment_id: "DL121224VS8TTJ",
+  merchant_order_id: "TS-123",
+  store_id: 130820,
+  updated_at: "2024-12-27 23:53:23",
+  timestamp: "2024-12-27T17:53:23+00:00",
+  collected_amount: 60          // present on delivery/paid-return/exchange events
+  delivery_fee?: number         // present on created/updated events
+  reason?: string              // present on failed/on-hold/returned events
+  invoice_id?: string          // present on order.paid
+  return_consignment_id?: string // present on return events
+}
+```
