@@ -5,6 +5,7 @@ export interface PathaoConfig {
   password: string;
   store_id: number;
   base_url?: string;
+  integration_secret?: string;
 }
 
 export interface PathaoTokenResponse {
@@ -98,4 +99,44 @@ export interface PathaoOrderInfoResponse {
     recipient_address: string;
     amount_to_collect: number;
   };
+}
+
+export type PathaoWebhookEvent =
+  | "webhook_integration"
+  | "order.created"
+  | "order.updated"
+  | "order.pickup-requested"
+  | "order.assigned-for-pickup"
+  | "order.picked"
+  | "order.pickup-failed"
+  | "order.pickup-cancelled"
+  | "order.at-sorting-hub"
+  | "order.in-transit"
+  | "order.received-at-last-mile-hub"
+  | "order.assigned-for-delivery"
+  | "order.delivered"
+  | "order.partial-delivery"
+  | "order.returned"
+  | "order.delivery-failed"
+  | "order.on-hold"
+  | "order.paid"
+  | "order.paid-return"
+  | "order.exchanged"
+  | "order.return-id-created"
+  | "order.return-in-transit"
+  | "order.returned-to-merchant";
+
+export interface PathaoWebhookPayload {
+  event: PathaoWebhookEvent;
+  consignment_id: string;
+  merchant_order_id: string;
+  store_id: number;
+  updated_at: string;
+  timestamp: string;
+  delivery_fee?: number;
+  collected_amount?: number;
+  reason?: string;
+  invoice_id?: string;
+  return_consignment_id?: string;
+  return_type?: "return" | "paid-return" | "exchange" | "partial-delivery";
 }

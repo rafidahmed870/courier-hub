@@ -2,6 +2,7 @@ export interface SteadfastConfig {
   api_key: string;
   secret_key: string;
   base_url?: string;
+  webhook_secret?: string;
 }
 
 export interface SteadfastCreateOrderRequest {
@@ -90,3 +91,26 @@ export interface SteadfastFraudCheckResponse {
   scoring_disabled: boolean;
   doubtful_reports: boolean;
 }
+
+export interface SteadfastWebhookDeliveryStatus {
+  notification_type: "delivery_status";
+  consignment_id: number;
+  invoice: string;
+  cod_amount: number;
+  status:
+    "pending" | "delivered" | "partial_delivered" | "cancelled" | "unknown";
+  delivery_charge: number;
+  tracking_message: string;
+  updated_at: string;
+}
+
+export interface SteadfastWebhookTrackingUpdate {
+  notification_type: "tracking_update";
+  consignment_id: number;
+  invoice: string;
+  tracking_message: string;
+  updated_at: string;
+}
+
+export type SteadfastWebhookPayload =
+  SteadfastWebhookDeliveryStatus | SteadfastWebhookTrackingUpdate;

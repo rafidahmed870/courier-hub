@@ -1,6 +1,7 @@
 export interface RedxConfig {
   api_token: string;
   base_url?: string;
+  webhook_token?: string;
 }
 
 export interface RedxTrackingResponse {
@@ -130,4 +131,31 @@ export interface RedxChargeCalculatorParams {
 export interface RedxChargeCalculatorResponse {
   deliveryCharge: number;
   codCharge: number;
+}
+
+export type RedxWebhookStatus =
+  | "ready-for-delivery"
+  | "delivery-in-progress"
+  | "delivered"
+  | "agent-hold"
+  | "agent-returning"
+  | "returned"
+  | "agent-area-change";
+
+export type RedxWebhookDeliveryType =
+  | "regular"
+  | "reverse"
+  | "exchange-delivery"
+  | "exchange-return"
+  | "partial-delivery"
+  | "partial-return";
+
+export interface RedxWebhookPayload {
+  tracking_number: string;
+  timestamp: string;
+  status: RedxWebhookStatus;
+  message_en: string;
+  message_bn: string;
+  invoice_number: string;
+  delivery_type: RedxWebhookDeliveryType;
 }
