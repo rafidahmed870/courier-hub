@@ -8,16 +8,30 @@ import type {
   SteadfastTrackingsResponse,
   SteadfastGetBalanceResponse,
   SteadfastFraudCheckResponse,
+  SteadfastWebhookPayload,
 } from "../types/steadfast.types.js";
+import {
+  getHeader,
+  parseWebhookBody,
+  requireWebhookSecret,
+  type WebhookHeaders,
+} from "../utils/webhook.js";
 
 class Steadfast {
   private apiKey: string;
   private secretKey: string;
   private baseUrl: string = "https://portal.packzy.com/api/v1";
+  private webhookSecret?: string;
 
-  constructor({ api_key, secret_key, base_url }: SteadfastConfig) {
+  constructor({
+    api_key,
+    secret_key,
+    base_url,
+    webhook_secret,
+  }: SteadfastConfig) {
     this.apiKey = api_key;
     this.secretKey = secret_key;
+    this.webhookSecret = webhook_secret;
 
     if (base_url) {
       this.baseUrl = base_url.replace(/\/+$/, "");
@@ -124,6 +138,47 @@ class Steadfast {
         method: "GET",
       },
     );
+  }
+
+  update(
+    body: string | object,
+    headers: WebhookHeaders,
+  ): SteadfastWebhookPayload {
+    const secret = requireWebhookSecret(this.webhookSecret, "Steadfast");
+
+    const authHeader = getHeader(headers, "Authorization");
+    if (!authHeader) {
+      throw new Error(
+        "Steadfast webhook verification failed: missing Authorization header",
+      );
+    }
+
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    if (token !== secret) {
+      throw new Error(
+        "Steadfast webhook verification failed: invalid API secret",
+      );
+    }
+
+    const payload = parseWebhookBody(body);
+
+    const notificationType = payload.notification_type;
+    if (!notificationType) {
+      throw new Error(
+        "Invalid webhook payload: missing notification_type field",
+      );
+    }
+
+    if (
+      notificationType !== "delivery_status" &&
+      notificationType !== "tracking_update"
+    ) {
+      throw new Error(
+        `Invalid webhook payload: unknown notification type: ${String(notificationType)}`,
+      );
+    }
+
+    return payload as unknown as SteadfastWebhookPayload;
   }
 }
 

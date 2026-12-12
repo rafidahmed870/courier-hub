@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+
 import type {
   PathaoConfig,
   PathaoTokenResponse,
@@ -11,7 +13,15 @@ import type {
   PathaoOrderInfoResponse,
   PathaoPriceResponse,
   PathaoCancelOrderResponse,
+  PathaoWebhookPayload,
 } from "../types/pathao.types.js";
+import {
+  assertSecretMatch,
+  getHeader,
+  parseWebhookBody,
+  requireWebhookSecret,
+  type WebhookHeaders,
+} from "../utils/webhook.js";
 
 class Pathao {
   private clientId: string;
@@ -20,6 +30,7 @@ class Pathao {
   private password: string;
   private storeId: number;
   private baseUrl: string;
+  private integrationSecret?: string;
 
   private tokenCache: {
     accessToken: string;
@@ -33,6 +44,7 @@ class Pathao {
     this.username = config.username;
     this.password = config.password;
     this.storeId = config.store_id;
+    this.integrationSecret = config.integration_secret;
     this.baseUrl = config.base_url ?? "https://api-hermes.pathao.com";
   }
 
@@ -226,6 +238,65 @@ class Pathao {
       method: "GET",
       headers,
     });
+  }
+  update(body: string | object, headers: WebhookHeaders): PathaoWebhookPayload {
+    const secret = requireWebhookSecret(
+      this.integrationSecret,
+      "Pathao",
+      "integration_secret",
+    );
+
+    assertSecretMatch(
+      "Pathao",
+      "X-Pathao-Merchant-Webhook-Integration-Secret",
+      getHeader(headers, "X-Pathao-Merchant-Webhook-Integration-Secret"),
+      secret,
+    );
+
+    return this.parseWebhook(body);
+  }
+
+  updateWithSignature(
+    body: string | object,
+    headers: WebhookHeaders,
+  ): PathaoWebhookPayload {
+    const secret = requireWebhookSecret(
+      this.integrationSecret,
+      "Pathao",
+      "integration_secret",
+    );
+
+    const signature = getHeader(headers, "X-PATHAO-Signature");
+    if (!signature) {
+      throw new Error(
+        "Pathao webhook verification failed: missing X-PATHAO-Signature header",
+      );
+    }
+
+    const bodyString = typeof body === "string" ? body : JSON.stringify(body);
+    const expectedSignature = createHmac("sha256", secret)
+      .update(bodyString)
+      .digest("hex");
+
+    if (signature !== expectedSignature) {
+      throw new Error("Pathao webhook verification failed: invalid signature");
+    }
+
+    return this.parseWebhook(body);
+  }
+
+  private parseWebhook(body: string | object): PathaoWebhookPayload {
+    const payload = parseWebhookBody(body);
+
+    if (!payload.event) {
+      throw new Error("Invalid webhook payload: missing event field");
+    }
+
+    if (!payload.consignment_id) {
+      throw new Error("Invalid webhook payload: missing consignment_id field");
+    }
+
+    return payload as unknown as PathaoWebhookPayload;
   }
 }
 

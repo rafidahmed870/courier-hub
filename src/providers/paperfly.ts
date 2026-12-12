@@ -4,18 +4,29 @@ import type {
   PaperflyOrderResponse,
   PaperflyTrackingResponse,
   PaperflyCancelResponse,
+  PaperflyWebhookPayload,
 } from "../types/paperfly.types.js";
+import {
+  assertSecretMatch,
+  getHeader,
+  parseWebhookBody,
+  requireWebhookSecret,
+  requireField,
+  type WebhookHeaders,
+} from "../utils/webhook.js";
 
 class Paperfly {
   private username: string;
   private password: string;
   private apiKey: string;
   private baseUrl: string;
+  private webhookSecret?: string;
 
   constructor(config: PaperflyConfig) {
     this.username = config.username;
     this.password = config.password;
     this.apiKey = config.apiKey;
+    this.webhookSecret = config.webhook_secret;
     this.baseUrl =
       config.base_url?.replace(/\/+$/, "") ?? "https://api.paperfly.com.bd";
   }
@@ -65,6 +76,27 @@ class Paperfly {
       method: "POST",
       body: JSON.stringify({ order_id: orderId }),
     });
+  }
+
+  update(
+    body: string | object,
+    headers: WebhookHeaders,
+  ): PaperflyWebhookPayload {
+    const secret = requireWebhookSecret(this.webhookSecret, "Paperfly");
+
+    assertSecretMatch(
+      "Paperfly",
+      "X-Paperfly-Webhook-Secret",
+      getHeader(headers, "X-Paperfly-Webhook-Secret"),
+      secret,
+    );
+
+    const payload = parseWebhookBody(body);
+
+    requireField(payload, "event");
+    requireField(payload, "data");
+
+    return payload as unknown as PaperflyWebhookPayload;
   }
 }
 

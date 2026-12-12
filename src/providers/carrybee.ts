@@ -18,7 +18,16 @@ import type {
   CarrybeeReversePickupResponse,
   CarrybeeExchange,
   CarrybeeExchangeResponse,
+  CarrybeeWebhookPayload,
 } from "../types/carrybee.types.js";
+import {
+  assertSecretMatch,
+  getHeader,
+  parseWebhookBody,
+  requireWebhookSecret,
+  requireField,
+  type WebhookHeaders,
+} from "../utils/webhook.js";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
@@ -27,11 +36,13 @@ class Carrybee {
   private clientSecret: string;
   private clientContext: string;
   private baseUrl: string;
+  private webhookSecret?: string;
 
   constructor(config: CarrybeeConfig) {
     this.clientId = config.clientId;
     this.clientSecret = config.clientSecret;
     this.clientContext = config.clientContext;
+    this.webhookSecret = config.webhook_secret;
     this.baseUrl =
       config.base_url?.replace(/\/+$/, "") ?? "https://developers.carrybee.com";
   }
@@ -219,6 +230,30 @@ class Carrybee {
       body: JSON.stringify(exchangeData),
     });
     return { order: raw.data.order };
+  }
+
+  update(
+    body: string | object,
+    headers: WebhookHeaders,
+  ): CarrybeeWebhookPayload {
+    const secret = requireWebhookSecret(this.webhookSecret, "Carrybee");
+
+    assertSecretMatch(
+      "Carrybee",
+      "X-Carrybee-Webhook-Signature",
+      getHeader(headers, "X-Carrybee-Webhook-Signature"),
+      secret,
+    );
+
+    const payload = parseWebhookBody(body);
+
+    requireField(payload, "event");
+    requireField(payload, "store_id");
+    requireField(payload, "consignment_id");
+    requireField(payload, "merchant_order_id");
+    requireField(payload, "timestamptz");
+
+    return payload as unknown as CarrybeeWebhookPayload;
   }
 }
 

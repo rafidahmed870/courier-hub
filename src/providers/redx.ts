@@ -13,16 +13,26 @@ import type {
   RedxTrackingResponse,
   RedxUpdateParcelRequest,
   RedxUpdateParcelResponse,
+  RedxWebhookPayload,
 } from "../types/redx.types.js";
+import {
+  getHeader,
+  parseWebhookBody,
+  requireWebhookSecret,
+  requireField,
+  type WebhookHeaders,
+} from "../utils/webhook.js";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
 class Redx {
   private api_key: string;
   private base_url: string;
+  private webhookToken?: string;
 
   constructor(config: RedxConfig) {
     this.api_key = config.api_token;
+    this.webhookToken = config.webhook_token;
     this.base_url =
       config.base_url || "https://openapi.redx.com.bd/v1.0.0-beta";
   }
@@ -120,6 +130,50 @@ class Redx {
     });
 
     return this.request(`/charge/charge_calculator?${query.toString()}`);
+  }
+
+  update(body: string | object, headers: WebhookHeaders): RedxWebhookPayload {
+    const token = requireWebhookSecret(
+      this.webhookToken,
+      "Redx",
+      "webhook_token",
+    );
+
+    const tokenHeader = getHeader(headers, "API-ACCESS-TOKEN");
+    if (!tokenHeader) {
+      throw new Error(
+        "Redx webhook verification failed: missing API-ACCESS-TOKEN header",
+      );
+    }
+
+    if (tokenHeader.replace(/^Bearer\s+/i, "") !== token) {
+      throw new Error(
+        "Redx webhook verification failed: invalid API access token",
+      );
+    }
+
+    const payload = parseWebhookBody(body);
+
+    requireField(payload, "tracking_number");
+    requireField(payload, "status");
+
+    const validStatuses = [
+      "ready-for-delivery",
+      "delivery-in-progress",
+      "delivered",
+      "agent-hold",
+      "agent-returning",
+      "returned",
+      "agent-area-change",
+    ];
+
+    if (!validStatuses.includes(payload.status as string)) {
+      throw new Error(
+        `Invalid webhook payload: unknown status: ${String(payload.status)}`,
+      );
+    }
+
+    return payload as unknown as RedxWebhookPayload;
   }
 }
 
