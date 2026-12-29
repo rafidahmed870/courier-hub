@@ -34,7 +34,8 @@ class Redx {
     this.api_key = config.api_token;
     this.webhookToken = config.webhook_token;
     this.base_url =
-      config.base_url || "https://openapi.redx.com.bd/v1.0.0-beta";
+      config.base_url?.replace(/\/+$/, "") ??
+      "https://openapi.redx.com.bd/v1.0.0-beta";
   }
 
   private headers() {

@@ -45,7 +45,8 @@ class Pathao {
     this.password = config.password;
     this.storeId = config.store_id;
     this.integrationSecret = config.integration_secret;
-    this.baseUrl = config.base_url ?? "https://api-hermes.pathao.com";
+    this.baseUrl =
+      config.base_url?.replace(/\/+$/, "") ?? "https://api-hermes.pathao.com";
   }
 
   private async request(path: string, options: RequestInit = {}): Promise<any> {
