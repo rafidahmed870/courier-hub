@@ -228,7 +228,11 @@ describe("GeoBD", () => {
     it("includes Barguna (a Barisal division district)", async () => {
       const districts = await GeoBD.bangladeshDistricts();
 
-      expect(districts).toContainEqual({ id: 1001, name: "Barguna" });
+      expect(districts).toContainEqual({
+        id: 1001,
+        name: "Barguna",
+        bn_name: "বরগুনা",
+      });
     });
 
     it("returns a fresh array on each call", async () => {
@@ -256,7 +260,11 @@ describe("GeoBD", () => {
     it("returns the first thana of a district with its shape", async () => {
       const thanas = await GeoBD.policeStation(1001);
 
-      expect(thanas[0]).toEqual({ id: 100001, name: "Amtali" });
+      expect(thanas[0]).toEqual({
+        id: 100001,
+        name: "Amtali",
+        bn_name: "আমতলী",
+      });
     });
 
     it("maps thanas to only id, name and bn_name", async () => {
